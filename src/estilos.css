@@ -131,3 +131,6 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ampliada img { width: 100%; height: 100%; object-fit: contain; }
 .ampliada .zoom img { width: 250%; height: auto; }
 .dica { margin: -4px 0 0; font-size: 0.9rem; }
+h2 { font-size: 1.2rem; }
+.lembrete { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; padding: 12px; border-radius: 8px; background: #fbefc9; }
+.resumo { padding: 0 12px; border: 1px solid #ccc; border-radius: 8px; background: var(--branco); }

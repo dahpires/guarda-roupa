@@ -37,7 +37,7 @@ export function Ficha({ id }: { id: string }) {
     const final = { ...nova, camposEditados };
     setForm(final);
     setErro('');
-    if (rascunho) void salvarPeca(final);
+    if (rascunho) void salvarPeca(final, true);
   }
 
   function texto(campo: 'marca' | 'tamanho' | 'notas', valor: string) {

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { FotoPeca } from '../../componentes/FotoPeca';
+import { LembreteBackup } from '../../componentes/LembreteBackup';
 import { Opcoes } from '../../componentes/Opcoes';
 import { banco } from '../../dados/banco';
 import { ALCANCES } from '../../dominio/cor';
@@ -28,6 +29,7 @@ export function Catalogo({ filtros, mudar }: Props) {
   return (
     <>
       <h1>Catálogo</h1>
+      <LembreteBackup />
       {rascunhos > 0 && (
         <a className="aviso" href="#/completar">
           {rascunhos === 1 ? '1 peça para completar' : `${rascunhos} peças para completar`}
