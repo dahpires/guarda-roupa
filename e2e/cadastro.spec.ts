@@ -43,7 +43,7 @@ test('cadastra uma peça com frente e verso, edita, arquiva e exclui', async ({ 
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(page.getByRole('alert')).toHaveText('Falta preencher: categoria.');
 
-  await page.getByLabel('Adicionar verso').setInputFiles(await fotoGerada(page, '#c8282d'));
+  await page.getByLabel('Verso: galeria').setInputFiles(await fotoGerada(page, '#c8282d'));
   await expect(page.getByRole('img', { name: 'Verso' })).toBeVisible();
   await toque(page, 'Categoria', 'Camisa de botão');
   await toque(page, 'Cor principal', 'Azul');
@@ -234,10 +234,20 @@ test('a troca da foto atualiza a sugestão, mas não a cor escolhida à mão', a
   const cor = (nome: string) =>
     page.getByRole('group', { name: 'Cor principal', exact: true }).getByRole('button', { name: nome, exact: true });
   await expect(cor('Azul')).toHaveAttribute('aria-pressed', 'true');
-  await page.getByLabel('Trocar frente').setInputFiles(await fotoGerada(page, '#c8282d'));
+  await page.getByLabel('Frente: galeria').setInputFiles(await fotoGerada(page, '#c8282d'));
   await expect(cor('Vermelho')).toHaveAttribute('aria-pressed', 'true');
   await toque(page, 'Cor principal', 'Preto');
-  await page.getByLabel('Trocar frente').setInputFiles(await fotoGerada(page, '#3f8f4f'));
+  await page.getByLabel('Frente: galeria').setInputFiles(await fotoGerada(page, '#3f8f4f'));
   await expect.poll(async () => JSON.stringify(await lerPecas(page))).toMatch(/"corHex":"#[34][0-9A-F]9/);
   await expect(cor('Preto')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('a ficha oferece a câmera para a frente e o verso', async ({ page }) => {
+  await adicionarFoto(page);
+  for (const lado of ['Frente', 'Verso']) {
+    await expect(page.getByLabel(`${lado}: tirar foto`)).toHaveAttribute('capture', 'environment');
+    await expect(page.getByLabel(`${lado}: galeria`)).not.toHaveAttribute('capture');
+  }
+  await page.getByLabel('Verso: tirar foto').setInputFiles(await fotoGerada(page, '#c8282d'));
+  await expect(page.getByRole('img', { name: 'Verso' })).toBeVisible();
 });

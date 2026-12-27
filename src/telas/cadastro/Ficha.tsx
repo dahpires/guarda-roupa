@@ -67,6 +67,10 @@ export function Ficha({ id }: { id: string }) {
     });
   }
 
+  async function trocarVerso(arquivo: File) {
+    await trocarFoto(id, 'fotoVersoId', arquivo);
+  }
+
   async function virarVerso() {
     await juntarComoVerso(id, anterior!.id);
     window.location.replace('#/completar');
@@ -96,8 +100,12 @@ export function Ficha({ id }: { id: string }) {
         )}
       </div>
       <div className="acoes">
-        <EntradaFoto rotulo="Trocar frente" aoEscolher={([f]) => trocarFrente(f!)} />
-        <EntradaFoto rotulo={atual.fotoVersoId ? 'Trocar verso' : 'Adicionar verso'} aoEscolher={async ([f]) => { await trocarFoto(id, 'fotoVersoId', f!); }} />
+        <EntradaFoto camera rotulo="Frente: tirar foto" aoEscolher={([f]) => trocarFrente(f!)} />
+        <EntradaFoto rotulo="Frente: galeria" aoEscolher={([f]) => trocarFrente(f!)} />
+      </div>
+      <div className="acoes">
+        <EntradaFoto camera rotulo="Verso: tirar foto" aoEscolher={([f]) => trocarVerso(f!)} />
+        <EntradaFoto rotulo="Verso: galeria" aoEscolher={([f]) => trocarVerso(f!)} />
         {atual.fotoVersoId && <button type="button" onClick={() => void removerVerso(id)}>Remover verso</button>}
         {podeSerVerso && (
           <button type="button" className="com-foto" onClick={() => void virarVerso()}>
