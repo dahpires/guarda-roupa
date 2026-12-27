@@ -64,7 +64,8 @@ export function Detalhe({ id }: { id: string }) {
         </>
       )}
       <div className="acoes">
-        <a className="botao principal" href={`#/peca/${id}/editar`}>Editar</a>
+        {peca.status === 'ativa' && <a className="botao principal" href={`#/montar/${id}`}>Montar look com esta peça</a>}
+        <a className="botao" href={`#/peca/${id}/editar`}>Editar</a>
         {peca.status !== 'rascunho' && (
           <button type="button" onClick={() => void arquivar(id, peca.status === 'ativa')}>
             {peca.status === 'ativa' ? 'Arquivar' : 'Desarquivar'}

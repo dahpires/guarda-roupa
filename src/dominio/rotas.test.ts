@@ -8,6 +8,10 @@ describe('rotaDoHash', () => {
     }
     expect(rotaDoHash('#/')).toEqual({ tela: 'catalogo' });
   });
+  it('abre o montador com ou sem peça de origem', () => {
+    expect(rotaDoHash('#/montar')).toEqual({ tela: 'montar' });
+    expect(rotaDoHash('#/montar/abc')).toEqual({ tela: 'montar', id: 'abc' });
+  });
   it('lê o id da peça', () => {
     expect(rotaDoHash('#/peca/abc-1')).toEqual({ tela: 'peca', id: 'abc-1' });
     expect(rotaDoHash('#/peca/abc-1/editar')).toEqual({ tela: 'editar', id: 'abc-1' });

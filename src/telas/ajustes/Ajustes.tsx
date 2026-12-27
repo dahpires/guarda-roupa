@@ -3,6 +3,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { exportar, lerBackup, restaurar, type BackupLido } from '../../dados/backup';
 import { lerConfig, registrarBackup } from '../../dados/config';
 import { ErroDeBackup } from '../../dominio/backup';
+import { Bloqueados } from './Bloqueados';
 import { Gemini } from './Gemini';
 
 const data = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
@@ -136,6 +137,7 @@ export function Ajustes() {
       {erro && <p role="alert">{erro}</p>}
 
       <Gemini />
+      <Bloqueados />
     </>
   );
 }

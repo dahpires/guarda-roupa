@@ -9,6 +9,7 @@ import { Lote } from './telas/cadastro/Lote';
 import { Nova } from './telas/cadastro/Nova';
 import { Catalogo } from './telas/catalogo/Catalogo';
 import { Looks } from './telas/looks/Looks';
+import { Montar } from './telas/looks/Montar';
 import { Medidas } from './telas/medidas/Medidas';
 import { Detalhe } from './telas/peca/Detalhe';
 
@@ -33,6 +34,7 @@ export function App() {
       case 'nova': return <Nova />;
       case 'lote': return <Lote />;
       case 'completar': return <Completar />;
+      case 'montar': return <Montar key={rota.id ?? ''} origem={rota.id} />;
       case 'looks': return <Looks />;
       case 'medidas': return <Medidas />;
       case 'ajustes': return <Ajustes />;
@@ -40,7 +42,7 @@ export function App() {
     }
   }
 
-  const aba = rota.tela === 'looks' || rota.tela === 'medidas' || rota.tela === 'ajustes' ? rota.tela : 'catalogo';
+  const aba = rota.tela === 'montar' ? 'looks' : rota.tela === 'looks' || rota.tela === 'medidas' || rota.tela === 'ajustes' ? rota.tela : 'catalogo';
   return (
     <>
       <main>{tela()}</main>
