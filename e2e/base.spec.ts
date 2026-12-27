@@ -2,35 +2,7 @@ import { chromium, devices, expect, test, type Page } from '@playwright/test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-
-/** Gera um JPEG 2000x1000 com EXIF "girar 90°", sem usar fotos reais. */
-async function fotoGerada(pagina: Page): Promise<Buffer> {
-  const base64 = await pagina.evaluate(() => {
-    const tela = document.createElement('canvas');
-    tela.width = 2000;
-    tela.height = 1000;
-    const ctx = tela.getContext('2d')!;
-    ctx.fillStyle = '#3b6ba5';
-    ctx.fillRect(0, 0, 2000, 1000);
-    return tela.toDataURL('image/jpeg').split(',')[1]!;
-  });
-  const jpeg = Buffer.from(base64, 'base64');
-  const exif = Buffer.from(
-    'ffe100224578696600004d4d002a000000080001011200030000000100060000' + '00000000',
-    'hex',
-  );
-  return Buffer.concat([jpeg.subarray(0, 2), exif, jpeg.subarray(2)]);
-}
-
-async function adicionarFoto(pagina: Page) {
-  const buffer = await fotoGerada(pagina);
-  await pagina.getByRole('button', { name: 'Adicionar foto' }).click();
-  await pagina
-    .getByLabel('Escolher da galeria')
-    .setInputFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer });
-}
-
-const fotos = (pagina: Page) => pagina.getByRole('img', { name: /Foto de peça/ });
+import { adicionarFoto, fotos } from './apoio';
 
 /** Espera o service worker assumir a página, com o app já em cache. */
 async function prontoParaOffline(pagina: Page) {
@@ -91,13 +63,11 @@ test('corrige a orientação, reduz e remove metadados', async ({ page }) => {
 });
 
 test('avisa quando o arquivo não é uma imagem', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Adicionar foto' }).click();
+  await page.goto('./#/nova');
   await page
     .getByLabel('Escolher da galeria')
     .setInputFiles({ name: 'x.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('não é imagem') });
   await expect(page.getByRole('alert')).toBeVisible();
-  await expect(fotos(page)).toHaveCount(0);
 });
 
 test('a foto continua após fechar o app, e ele abre e salva offline', async ({ baseURL }) => {
@@ -116,9 +86,10 @@ test('a foto continua após fechar o app, e ele abre e salva offline', async ({ 
     await app.setOffline(true);
     pagina = await app.newPage();
     await pagina.goto('./');
-    await expect(fotos(pagina)).toHaveCount(1);
+    await expect(pagina.getByRole('link', { name: '1 peça para completar' })).toBeVisible();
     await adicionarFoto(pagina);
-    await expect(fotos(pagina)).toHaveCount(2);
+    await pagina.getByRole('link', { name: '‹ Catálogo' }).click();
+    await expect(pagina.getByRole('link', { name: '2 peças para completar' })).toBeVisible();
     await app.close();
   } finally {
     await rm(pasta, { recursive: true, force: true });

@@ -3,13 +3,18 @@ import { rotaDoHash } from './rotas';
 
 describe('rotaDoHash', () => {
   it('reconhece cada tela', () => {
-    expect(rotaDoHash('#/')).toBe('catalogo');
-    expect(rotaDoHash('#/looks')).toBe('looks');
-    expect(rotaDoHash('#/medidas')).toBe('medidas');
-    expect(rotaDoHash('#/ajustes')).toBe('ajustes');
+    for (const tela of ['looks', 'medidas', 'ajustes', 'nova', 'lote', 'completar'] as const) {
+      expect(rotaDoHash(`#/${tela}`)).toEqual({ tela });
+    }
+    expect(rotaDoHash('#/')).toEqual({ tela: 'catalogo' });
+  });
+  it('lê o id da peça', () => {
+    expect(rotaDoHash('#/peca/abc-1')).toEqual({ tela: 'peca', id: 'abc-1' });
+    expect(rotaDoHash('#/peca/abc-1/editar')).toEqual({ tela: 'editar', id: 'abc-1' });
   });
   it('cai no catálogo quando vazio ou desconhecido', () => {
-    expect(rotaDoHash('')).toBe('catalogo');
-    expect(rotaDoHash('#/nada')).toBe('catalogo');
+    expect(rotaDoHash('')).toEqual({ tela: 'catalogo' });
+    expect(rotaDoHash('#/nada')).toEqual({ tela: 'catalogo' });
+    expect(rotaDoHash('#/peca/')).toEqual({ tela: 'catalogo' });
   });
 });

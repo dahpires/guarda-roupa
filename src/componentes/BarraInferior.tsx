@@ -1,9 +1,9 @@
-import { ROTAS, type Rota } from '../dominio/rotas';
+import { ABAS, type Aba } from '../dominio/rotas';
 
-export function BarraInferior({ atual }: { atual: Rota }) {
+export function BarraInferior({ atual }: { atual: Aba }) {
   return (
     <nav className="barra" aria-label="Principal">
-      {ROTAS.map((r) => (
+      {ABAS.map((r) => (
         <a key={r.id} href={r.hash} aria-current={r.id === atual ? 'page' : undefined}>
           {r.nome}
         </a>
