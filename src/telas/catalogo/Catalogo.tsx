@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { FotoPeca } from '../../componentes/FotoPeca';
 import { Opcoes } from '../../componentes/Opcoes';
 import { banco } from '../../dados/banco';
+import { ALCANCES } from '../../dominio/cor';
 import { filtrar, semFiltros, temFiltro, type Filtros } from '../../dominio/filtro';
 import { CATEGORIAS, CLIMAS, CORES, ESTAMPAS, FORMALIDADES, nomeDe } from '../../dominio/opcoes';
 
@@ -42,6 +43,9 @@ export function Catalogo({ filtros, mudar }: Props) {
       <div className="filtros">
         <Opcoes faixa semTitulo titulo="Categoria" opcoes={CATEGORIAS} marcadas={[filtros.categoria]} aoTocar={(v) => alternar('categoria', v)} />
         <Opcoes faixa semTitulo titulo="Cor" opcoes={CORES} marcadas={[filtros.cor]} aoTocar={(v) => alternar('cor', v)} />
+        {filtros.cor && (
+          <Opcoes faixa semTitulo titulo="Alcance da cor" opcoes={ALCANCES} marcadas={[filtros.alcance]} aoTocar={(v) => mudar({ ...filtros, alcance: v })} />
+        )}
       </div>
       <div className="linha">
         <span role="status">{visiveis.length === 1 ? '1 peça' : `${visiveis.length} peças`}</span>

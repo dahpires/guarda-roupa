@@ -32,3 +32,26 @@ describe('filtrar', () => {
     expect(ids({ busca: 'botao' })).toEqual(['c']);
   });
 });
+
+describe('filtro por cor (seção 6.2)', () => {
+  const cores = [
+    peca('secundaria', { corPrincipal: 'branco', coresSecundarias: ['azul'], corHex: '#FFFFFF' }),
+    peca('marinho', { corPrincipal: 'marinho', corHex: '#1F2A44' }),
+    peca('semTom', { corPrincipal: 'azul' }),
+    peca('longe', { corPrincipal: 'azul', corHex: '#2255AA' }),
+    peca('perto', { corPrincipal: 'azul', corHex: '#3B6BA6' }),
+    peca('claro', { corPrincipal: 'azul-claro', corHex: '#A9C8E8' }),
+    peca('roxo', { corPrincipal: 'roxo' }),
+  ];
+  const ids = (alcance: 'exata' | 'parecida' | 'ampla') =>
+    filtrar(cores, { ...semFiltros, cor: 'azul', alcance }).map((p) => p.id);
+
+  it('ordena por principal igual, principal no conjunto e só secundária', () => {
+    expect(ids('parecida')).toEqual(['perto', 'longe', 'semTom', 'marinho', 'claro', 'secundaria']);
+  });
+  it('respeita o alcance', () => {
+    expect(ids('exata')).toEqual(['perto', 'longe', 'semTom', 'secundaria']);
+    expect(ids('ampla')).toContain('roxo');
+  });
+  it('usa Parecida como padrão', () => expect(semFiltros.alcance).toBe('parecida'));
+});

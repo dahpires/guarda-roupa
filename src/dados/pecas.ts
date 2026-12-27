@@ -1,4 +1,4 @@
-import { novoRascunho } from '../dominio/peca';
+import { novoRascunho, sugerirCor } from '../dominio/peca';
 import type { Peca } from '../dominio/tipos';
 import { banco } from './banco';
 import { processarFoto } from './imagens';
@@ -6,8 +6,8 @@ import { processarFoto } from './imagens';
 const agora = () => new Date().toISOString();
 
 export async function criarRascunho(arquivo: Blob): Promise<string> {
-  const imagem = await processarFoto(arquivo);
-  const peca = novoRascunho(crypto.randomUUID(), imagem.id, agora());
+  const { imagem, analise } = await processarFoto(arquivo);
+  const peca = sugerirCor(novoRascunho(crypto.randomUUID(), imagem.id, agora()), analise);
   await banco.transaction('rw', banco.imagens, banco.pecas, async () => {
     await banco.imagens.add(imagem);
     await banco.pecas.add(peca);
@@ -21,21 +21,26 @@ export async function salvarPeca(peca: Peca): Promise<void> {
     if (!atual) return;
     // As fotos têm operações próprias; o formulário não pode desfazê-las.
     const nova: Peca = { ...peca, fotoFrenteId: atual.fotoFrenteId, atualizadaEm: agora() };
+    if (atual.corHex) nova.corHex = atual.corHex;
     if (atual.fotoVersoId) nova.fotoVersoId = atual.fotoVersoId;
     else delete nova.fotoVersoId;
     await banco.pecas.put(nova);
   });
 }
 
+/** Devolve a peça já gravada. A cor só é analisada na foto da frente. */
 export async function trocarFoto(id: string, lado: 'fotoFrenteId' | 'fotoVersoId', arquivo: Blob) {
-  const imagem = await processarFoto(arquivo);
-  await banco.transaction('rw', banco.imagens, banco.pecas, async () => {
+  const { imagem, analise } = await processarFoto(arquivo);
+  return banco.transaction('rw', banco.imagens, banco.pecas, async () => {
     const peca = await banco.pecas.get(id);
     if (!peca) return;
     const antiga = peca[lado];
+    let nova: Peca = { ...peca, [lado]: imagem.id, atualizadaEm: agora() };
+    if (lado === 'fotoFrenteId') nova = sugerirCor(nova, analise);
     await banco.imagens.add(imagem);
-    await banco.pecas.put({ ...peca, [lado]: imagem.id, atualizadaEm: agora() });
+    await banco.pecas.put(nova);
     if (antiga) await banco.imagens.delete(antiga);
+    return nova;
   });
 }
 

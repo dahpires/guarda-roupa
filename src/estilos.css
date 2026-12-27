@@ -130,3 +130,4 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .ampliada > div { flex: 1; min-height: 0; overflow: auto; }
 .ampliada img { width: 100%; height: 100%; object-fit: contain; }
 .ampliada .zoom img { width: 250%; height: auto; }
+.dica { margin: -4px 0 0; font-size: 0.9rem; }

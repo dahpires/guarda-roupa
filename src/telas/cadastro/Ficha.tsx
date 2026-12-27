@@ -57,6 +57,16 @@ export function Ficha({ id }: { id: string }) {
     seguir();
   }
 
+  /** Leva a cor sugerida pela foto nova para a ficha aberta, sem perder o que foi tocado. */
+  async function trocarFrente(arquivo: File) {
+    const gravada = await trocarFoto(id, 'fotoFrenteId', arquivo);
+    if (!gravada) return;
+    setForm((f) => {
+      if (!f || f.camposEditados.includes('corPrincipal') || !rascunho) return f;
+      return { ...f, corPrincipal: gravada.corPrincipal, coresSecundarias: gravada.coresSecundarias };
+    });
+  }
+
   async function virarVerso() {
     await juntarComoVerso(id, anterior!.id);
     window.location.replace('#/completar');
@@ -86,8 +96,8 @@ export function Ficha({ id }: { id: string }) {
         )}
       </div>
       <div className="acoes">
-        <EntradaFoto rotulo="Trocar frente" aoEscolher={([f]) => trocarFoto(id, 'fotoFrenteId', f!)} />
-        <EntradaFoto rotulo={atual.fotoVersoId ? 'Trocar verso' : 'Adicionar verso'} aoEscolher={([f]) => trocarFoto(id, 'fotoVersoId', f!)} />
+        <EntradaFoto rotulo="Trocar frente" aoEscolher={([f]) => trocarFrente(f!)} />
+        <EntradaFoto rotulo={atual.fotoVersoId ? 'Trocar verso' : 'Adicionar verso'} aoEscolher={async ([f]) => { await trocarFoto(id, 'fotoVersoId', f!); }} />
         {atual.fotoVersoId && <button type="button" onClick={() => void removerVerso(id)}>Remover verso</button>}
         {podeSerVerso && (
           <button type="button" className="com-foto" onClick={() => void virarVerso()}>
@@ -99,6 +109,9 @@ export function Ficha({ id }: { id: string }) {
 
       <Opcoes titulo="Categoria" opcoes={CATEGORIAS} marcadas={[form.categoria]} aoTocar={(c) => mudar(aplicarCategoria(form, c), 'categoria')} />
       <Opcoes titulo="Cor principal" opcoes={CORES} marcadas={[form.corPrincipal]} aoTocar={(c) => mudar(definirCorPrincipal(form, c), 'corPrincipal')} />
+      {rascunho && form.corPrincipal && !form.camposEditados.includes('corPrincipal') && (
+        <p className="dica">Cor sugerida pela foto. Confira antes de salvar.</p>
+      )}
       <Opcoes titulo="Cores secundárias (até 3)" opcoes={CORES.filter((c) => c.id !== form.corPrincipal)} marcadas={form.coresSecundarias}
         aoTocar={(c) => mudar({ ...form, coresSecundarias: alternarSecundaria(form.coresSecundarias, c, form.corPrincipal) }, 'coresSecundarias')} />
       <Opcoes titulo="Estampa" opcoes={ESTAMPAS} marcadas={[form.estampa]} aoTocar={(e) => mudar({ ...form, estampa: e }, 'estampa')} />

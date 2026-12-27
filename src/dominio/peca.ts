@@ -1,3 +1,4 @@
+import type { CorDaFoto } from './cor';
 import { CLIMAS, TEM_MANGA } from './opcoes';
 import type { Categoria, Clima, Cor, Peca } from './tipos';
 
@@ -36,6 +37,13 @@ export function aplicarCategoria(peca: Peca, categoria: Categoria): Peca {
 
 export function definirCorPrincipal(peca: Peca, cor: Cor): Peca {
   return { ...peca, corPrincipal: cor, coresSecundarias: peca.coresSecundarias.filter((c) => c !== cor) };
+}
+
+/** Guarda o tom da foto. A cor só é sugerida em rascunho e se não foi escolhida à mão. */
+export function sugerirCor(peca: Peca, { corHex, cor }: CorDaFoto): Peca {
+  const nova = { ...peca, corHex };
+  const podeSugerir = peca.status === 'rascunho' && !peca.camposEditados.includes('corPrincipal');
+  return podeSugerir ? definirCorPrincipal(nova, cor) : nova;
 }
 
 export function alternarSecundaria(atuais: Cor[], cor: Cor, principal?: Cor): Cor[] {

@@ -28,6 +28,8 @@ export const CORES: { id: Cor; nome: string; hex: string }[] = [
   { id: 'roxo', nome: 'Roxo', hex: '#6B4A9C' },
 ];
 
+export const hexDaCor = (cor: Cor) => CORES.find((c) => c.id === cor)!.hex;
+
 export const ESTAMPAS: { id: Estampa; nome: string }[] = [
   { id: 'lisa', nome: 'Lisa' },
   { id: 'listrada', nome: 'Listrada' },

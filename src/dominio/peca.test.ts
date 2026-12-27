@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aplicarCategoria, faltaParaAtivar, novoRascunho, alternarClima, alternarSecundaria, definirCorPrincipal } from './peca';
+import { aplicarCategoria, faltaParaAtivar, novoRascunho, alternarClima, alternarSecundaria, definirCorPrincipal, sugerirCor } from './peca';
 
 const base = () => novoRascunho('p1', 'f1', '2026-01-01T00:00:00.000Z');
 
@@ -41,5 +41,20 @@ describe('cores e climas', () => {
   it('mantém ao menos um clima', () => {
     expect(alternarClima(['frio'], 'frio')).toEqual(['frio']);
     expect(alternarClima(['frio'], 'quente')).toEqual(['quente', 'frio']);
+  });
+});
+
+describe('sugerirCor', () => {
+  const analise = { corHex: '#7B1E3A', cor: 'vinho' as const };
+  it('preenche o rascunho', () => {
+    expect(sugerirCor(base(), analise)).toMatchObject({ corPrincipal: 'vinho', corHex: '#7B1E3A' });
+  });
+  it('nunca sobrescreve a cor escolhida à mão', () => {
+    const editada = { ...base(), corPrincipal: 'azul' as const, camposEditados: ['corPrincipal'] };
+    expect(sugerirCor(editada, analise)).toMatchObject({ corPrincipal: 'azul', corHex: '#7B1E3A' });
+  });
+  it('em peça já salva, só atualiza o tom', () => {
+    const salva = { ...base(), status: 'ativa' as const, corPrincipal: 'azul' as const };
+    expect(sugerirCor(salva, analise).corPrincipal).toBe('azul');
   });
 });

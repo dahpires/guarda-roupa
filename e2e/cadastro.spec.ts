@@ -41,7 +41,7 @@ const lerPecas = (page: Page) =>
 test('cadastra uma peça com frente e verso, edita, arquiva e exclui', async ({ page }) => {
   await adicionarFoto(page);
   await page.getByRole('button', { name: 'Salvar' }).click();
-  await expect(page.getByRole('alert')).toHaveText('Falta preencher: categoria, cor principal.');
+  await expect(page.getByRole('alert')).toHaveText('Falta preencher: categoria.');
 
   await page.getByLabel('Adicionar verso').setInputFiles(await fotoGerada(page, '#c8282d'));
   await expect(page.getByRole('img', { name: 'Verso' })).toBeVisible();
@@ -193,4 +193,51 @@ test('filtra 60 peças em menos de 200 ms', async ({ page }) => {
 
   await page.getByRole('searchbox', { name: 'Buscar' }).fill('calca');
   await expect(contador(page)).toHaveText('30 peças');
+});
+
+/** Cadastra uma peça lisa sem tocar nas cores, para valer a sugestão da foto. */
+async function cadastrarCor(page: Page, hex: string, sugerida: string) {
+  await page.goto('./#/nova');
+  await page.getByLabel('Escolher da galeria').setInputFiles(await fotoGerada(page, hex));
+  const cor = page.getByRole('group', { name: 'Cor principal', exact: true });
+  await expect(cor.getByRole('button', { name: sugerida, exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText('Cor sugerida pela foto.')).toBeVisible();
+  await toque(page, 'Categoria', 'Camiseta');
+  await page.getByRole('button', { name: 'Salvar' }).click();
+  await expect(page.getByRole('heading', { name: 'Camiseta' })).toBeVisible();
+}
+
+test('sugere a cor pela foto e filtra por Exata, Parecida e Ampla', async ({ page }) => {
+  await cadastrarCor(page, '#3b6ba5', 'Azul');
+  await cadastrarCor(page, '#1f2a44', 'Marinho');
+  await cadastrarCor(page, '#a9c8e8', 'Azul-claro');
+  await cadastrarCor(page, '#6b4a9c', 'Roxo');
+  await cadastrarCor(page, '#c8282d', 'Vermelho');
+
+  await page.goto('./#/');
+  await expect(page.getByRole('group', { name: 'Alcance da cor' })).toHaveCount(0);
+  await toque(page, 'Cor', 'Azul');
+  const nomes = () => page.locator('.grade img').evaluateAll((l) => l.map((i) => (i as HTMLImageElement).alt));
+  await expect(contador(page)).toHaveText('3 peças');
+  expect((await nomes())[0]).toBe('Camiseta, Azul');
+  expect((await nomes()).sort()).toEqual(['Camiseta, Azul', 'Camiseta, Azul-claro', 'Camiseta, Marinho']);
+  await toque(page, 'Alcance da cor', 'Exata');
+  await expect(contador(page)).toHaveText('1 peça');
+  await toque(page, 'Alcance da cor', 'Ampla');
+  await expect(contador(page)).toHaveText('4 peças');
+  await toque(page, 'Cor', 'Azul');
+  await expect(contador(page)).toHaveText('5 peças');
+});
+
+test('a troca da foto atualiza a sugestão, mas não a cor escolhida à mão', async ({ page }) => {
+  await adicionarFoto(page);
+  const cor = (nome: string) =>
+    page.getByRole('group', { name: 'Cor principal', exact: true }).getByRole('button', { name: nome, exact: true });
+  await expect(cor('Azul')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByLabel('Trocar frente').setInputFiles(await fotoGerada(page, '#c8282d'));
+  await expect(cor('Vermelho')).toHaveAttribute('aria-pressed', 'true');
+  await toque(page, 'Cor principal', 'Preto');
+  await page.getByLabel('Trocar frente').setInputFiles(await fotoGerada(page, '#3f8f4f'));
+  await expect.poll(async () => JSON.stringify(await lerPecas(page))).toMatch(/"corHex":"#[34][0-9A-F]9/);
+  await expect(cor('Preto')).toHaveAttribute('aria-pressed', 'true');
 });
