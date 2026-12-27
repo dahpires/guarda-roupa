@@ -3,6 +3,7 @@ import { useEffect, useState, type ChangeEvent } from 'react';
 import { exportar, lerBackup, restaurar, type BackupLido } from '../../dados/backup';
 import { lerConfig, registrarBackup } from '../../dados/config';
 import { ErroDeBackup } from '../../dominio/backup';
+import { Gemini } from './Gemini';
 
 const data = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -133,6 +134,8 @@ export function Ajustes() {
       {ocupado && <p role="status">{ocupado}</p>}
       {aviso && <p role="status">{aviso}</p>}
       {erro && <p role="alert">{erro}</p>}
+
+      <Gemini />
     </>
   );
 }

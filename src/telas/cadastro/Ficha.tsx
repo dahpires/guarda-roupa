@@ -1,14 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { EntradaFoto } from '../../componentes/EntradaFoto';
 import { FotoPeca } from '../../componentes/FotoPeca';
 import { Opcoes } from '../../componentes/Opcoes';
 import { banco } from '../../dados/banco';
+import { gravarSugestao, pedirSugestao } from '../../dados/ia';
 import { mesmoLote } from '../../dados/lote';
 import { excluirPeca, juntarComoVerso, removerVerso, salvarPeca, trocarFoto } from '../../dados/pecas';
+import { aplicarSugestao } from '../../dominio/ia';
 import { CATEGORIAS, CLIMAS, CORES, ESTAMPAS, FORMALIDADES, MANGAS, TEM_MANGA } from '../../dominio/opcoes';
 import { alternarClima, alternarSecundaria, aplicarCategoria, definirCorPrincipal, faltaParaAtivar } from '../../dominio/peca';
 import type { Peca } from '../../dominio/tipos';
+import { ErroGemini } from '../../gemini/erros';
 
 /** Ficha de cadastro e de edição. Rascunhos são gravados a cada toque. */
 export function Ficha({ id }: { id: string }) {
@@ -20,6 +23,9 @@ export function Ficha({ id }: { id: string }) {
   }, [id]);
   const [form, setForm] = useState<Peca>();
   const [erro, setErro] = useState('');
+  const [ia, setIa] = useState<{ rodando?: boolean; aviso?: string; erro?: ErroGemini | Error }>({});
+  const controle = useRef<AbortController>(null);
+  useEffect(() => () => controle.current?.abort(), []);
 
   useEffect(() => {
     if (atual && !form) setForm(atual);
@@ -65,6 +71,23 @@ export function Ficha({ id }: { id: string }) {
       if (!f || f.camposEditados.includes('corPrincipal') || !rascunho) return f;
       return { ...f, corPrincipal: gravada.corPrincipal, coresSecundarias: gravada.coresSecundarias };
     });
+  }
+
+  async function preencher() {
+    const atualControle = new AbortController();
+    controle.current = atualControle;
+    setIa({ rodando: true });
+    try {
+      const sugestao = await pedirSugestao(id, atualControle.signal);
+      atualControle.signal.throwIfAborted();
+      // Aplica sobre o que está na tela agora, inclusive o que foi tocado durante a espera.
+      setForm((f) => f && aplicarSugestao(f, sugestao));
+      if (rascunho) await gravarSugestao(id, sugestao);
+      setErro('');
+      setIa({ aviso: 'Preenchido com IA. Confira antes de salvar.' });
+    } catch (e) {
+      setIa(atualControle.signal.aborted ? {} : { erro: e instanceof ErroGemini ? e : new Error('Não foi possível preencher.') });
+    }
   }
 
   async function trocarVerso(arquivo: File) {
@@ -114,6 +137,19 @@ export function Ficha({ id }: { id: string }) {
           </button>
         )}
       </div>
+
+      <div className="acoes">
+        <button type="button" disabled={ia.rodando} onClick={() => void preencher()}>
+          {ia.rodando ? 'Analisando as fotos…' : 'Preencher com IA'}
+        </button>
+        {ia.rodando && <button type="button" onClick={() => controle.current?.abort()}>Cancelar</button>}
+      </div>
+      {ia.aviso && <p role="status">{ia.aviso}</p>}
+      {ia.erro && (
+        <p role="alert">
+          {ia.erro.message} {ia.erro instanceof ErroGemini && ['sem-chave', 'chave', 'modelo'].includes(ia.erro.tipo) && <a href="#/ajustes">Abrir Ajustes</a>}
+        </p>
+      )}
 
       <Opcoes titulo="Categoria" opcoes={CATEGORIAS} marcadas={[form.categoria]} aoTocar={(c) => mudar(aplicarCategoria(form, c), 'categoria')} />
       <Opcoes titulo="Cor principal" opcoes={CORES} marcadas={[form.corPrincipal]} aoTocar={(c) => mudar(definirCorPrincipal(form, c), 'corPrincipal')} />

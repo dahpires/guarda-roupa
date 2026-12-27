@@ -134,3 +134,5 @@ dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 h2 { font-size: 1.2rem; }
 .lembrete { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; padding: 12px; border-radius: 8px; background: #fbefc9; }
 .resumo { padding: 0 12px; border: 1px solid #ccc; border-radius: 8px; background: var(--branco); }
+.progresso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+.progresso progress { flex: 1; min-width: 120px; }

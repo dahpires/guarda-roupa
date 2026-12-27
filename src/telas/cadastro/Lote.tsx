@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { EntradaFoto } from '../../componentes/EntradaFoto';
 import { FotoPeca } from '../../componentes/FotoPeca';
+import { PreencherTodas } from '../../componentes/PreencherTodas';
 import { banco } from '../../dados/banco';
 import { marcarLote } from '../../dados/lote';
 import { criarRascunho } from '../../dados/pecas';
 
 export function Lote() {
   const [fotos, setFotos] = useState<string[]>([]);
+  const [preenchendo, setPreenchendo] = useState(false);
   const [loteId] = useState(() => crypto.randomUUID());
 
   async function adicionar(arquivos: File[]) {
@@ -33,7 +35,8 @@ export function Lote() {
       <div className="acoes">
         <EntradaFoto camera rotulo="Tirar foto" aoEscolher={adicionar} />
         <EntradaFoto varias rotulo="Escolher da galeria" aoEscolher={adicionar} />
-        {fotos.length > 0 && <a className="botao principal" href="#/completar">Completar agora</a>}
+        <PreencherTodas aoMudar={setPreenchendo} />
+        {fotos.length > 0 && !preenchendo && <a className="botao principal" href="#/completar">Completar agora</a>}
       </div>
       <ul className="grade">
         {fotos.map((id, i) => (

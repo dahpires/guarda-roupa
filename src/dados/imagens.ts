@@ -44,3 +44,14 @@ export async function processarFoto(arquivo: Blob): Promise<{ imagem: Imagem; an
     bitmap.close();
   }
 }
+
+/** JPEG em base64 com o maior lado limitado, para enviar à IA. */
+export async function paraBase64(blob: Blob, ladoMaximo: number): Promise<string> {
+  const bitmap = await createImageBitmap(blob);
+  try {
+    const { tela } = desenhar(bitmap, ladoMaximo);
+    return tela.toDataURL('image/jpeg', QUALIDADE_JPEG).split(',')[1]!;
+  } finally {
+    bitmap.close();
+  }
+}
