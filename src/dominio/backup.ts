@@ -1,5 +1,6 @@
+import { TIPOS_DE_REFERENCIA } from './medidas';
 import { CATEGORIAS, CLIMAS, CORES, ESTAMPAS, FORMALIDADES, MANGAS } from './opcoes';
-import type { Config, Look, ParPreferido, Peca, Simulacao } from './tipos';
+import type { Config, Look, MedidaCorpo, ParPreferido, Peca, PecaReferencia, Simulacao, TamanhoMarca } from './tipos';
 
 export interface ImagemNoBackup {
   id: string;
@@ -9,7 +10,7 @@ export interface ImagemNoBackup {
   sha256Miniatura: string;
 }
 
-/** Conteúdo de dados.json. As medidas entram na etapa 5, como listas opcionais. */
+/** Conteúdo de dados.json. As medidas são opcionais: backups antigos não as têm. */
 export interface DadosBackup {
   versao: 1;
   criadoEm: string;
@@ -19,6 +20,9 @@ export interface DadosBackup {
   pares: ParPreferido[];
   config: Config;
   imagens: ImagemNoBackup[];
+  medidas?: MedidaCorpo[];
+  referencias?: PecaReferencia[];
+  tamanhos?: TamanhoMarca[];
 }
 
 export class ErroDeBackup extends Error {}
@@ -89,6 +93,21 @@ export function validarDados(bruto: unknown): DadosBackup {
 
   exigir([imagens, pecas, looks, simulacoes].every((t) => unicos(t.map((r) => r.id))));
   exigir(unicos(pares.map((p) => `${p.aId}|${p.bId}`)));
+
+  const valores = (v: unknown) => Object.values(objeto(v)).every((n) => numero(n) && (n as number) > 0);
+  const medidas = lista(d.medidas ?? []);
+  for (const m of medidas) exigir(texto(m.id) && texto(m.data) && valores(m.valores));
+  const referencias = lista(d.referencias ?? []);
+  for (const r of referencias) {
+    exigir(texto(r.id) && texto(r.nome) && um(TIPOS_DE_REFERENCIA)(r.tipo) && valores(r.valores));
+    exigir(opcional(r.notas, (v) => typeof v === 'string'));
+  }
+  const tamanhos = lista(d.tamanhos ?? []);
+  for (const t of tamanhos) {
+    exigir(texto(t.id) && texto(t.marca) && texto(t.tamanho) && um(CATEGORIAS)(t.categoria));
+    exigir(opcional(t.notas, (v) => typeof v === 'string'));
+  }
+  exigir([medidas, referencias, tamanhos].every((t) => unicos(t.map((r) => r.id))));
 
   const { chaveGemini: _, ...config } = objeto(d.config);
   exigir(numero(config.limiteImagensMes) && numero(config.alteracoesDesdeBackup));

@@ -150,3 +150,10 @@ button:disabled { opacity: 0.4; }
 .look { margin-bottom: 24px; }
 .bloqueado { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .bloqueado .colagem { flex: 1; max-width: 200px; }
+h3 { font-size: 1rem; }
+.campos-cm { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 8px; }
+.campos-cm .campo { margin: 6px 0; }
+.itens { margin: 0; padding: 0; list-style: none; }
+.itens li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid #ddd; }
+.itens li span { flex: 1 1 100%; overflow-wrap: anywhere; }
+main section + section { margin-top: 24px; }

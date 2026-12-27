@@ -20,6 +20,21 @@ const com = (mudar: (d: any) => void) => {
 };
 
 describe('validarDados', () => {
+  it('aceita medidas e recusa valores que não são números', () => {
+    const com5 = () => ({
+      ...valido(),
+      medidas: [{ id: 'm', data: '2026-01-01', valores: { peito: 42.5 } }],
+      referencias: [{ id: 'r', nome: 'Camisa', tipo: 'cima' as const, valores: { ombro: 46 } }],
+      tamanhos: [{ id: 't', marca: 'X', categoria: 'camisa' as const, tamanho: 'M' }],
+    });
+    expect(validarDados(com5())).toEqual(com5());
+    const ruim = com5() as any;
+    ruim.medidas[0].valores.peito = '42,5';
+    expect(() => validarDados(ruim)).toThrow(/corrompido/);
+    const tipo = com5() as any;
+    tipo.referencias[0].tipo = 'meia';
+    expect(() => validarDados(tipo)).toThrow(/corrompido/);
+  });
   it('aceita um backup íntegro', () => expect(validarDados(valido())).toEqual(valido()));
   it.each<[string, (d: any) => void]>([
     ['sem lista de peças', (d) => delete d.pecas],

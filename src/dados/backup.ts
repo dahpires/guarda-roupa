@@ -17,9 +17,9 @@ const caminho = (id: string) => `imagens/${id}.jpg`;
 const caminhoMiniatura = (id: string) => `imagens/${id}-mini.jpg`;
 
 export async function exportar(): Promise<File> {
-  const tabelas = [banco.pecas, banco.imagens, banco.looks, banco.simulacoes, banco.pares, banco.config];
+  const tabelas = banco.tables;
   // Uma leitura só, para o arquivo não misturar dois momentos.
-  const [pecas, imagens, looks, simulacoes, pares, atual] = await banco.transaction('r', tabelas, () =>
+  const [pecas, imagens, looks, simulacoes, pares, atual, medidas, referencias, tamanhos] = await banco.transaction('r', tabelas, () =>
     Promise.all([
       banco.pecas.toArray(),
       banco.imagens.toArray(),
@@ -27,6 +27,9 @@ export async function exportar(): Promise<File> {
       banco.simulacoes.toArray(),
       banco.pares.toArray(),
       lerConfig(),
+      banco.medidas.toArray(),
+      banco.referencias.toArray(),
+      banco.tamanhos.toArray(),
     ]),
   );
   const { chaveGemini: _, ...config } = atual;
@@ -56,6 +59,9 @@ export async function exportar(): Promise<File> {
     pares,
     config,
     imagens: indice,
+    medidas,
+    referencias,
+    tamanhos,
   };
   arquivos['dados.json'] = strToU8(JSON.stringify(dados));
   return new File([new Uint8Array(zipSync(arquivos))], nomeDoArquivo(agora), {
@@ -112,6 +118,9 @@ export async function restaurar({ dados, imagens }: BackupLido): Promise<void> {
     await banco.looks.bulkAdd(dados.looks);
     await banco.simulacoes.bulkAdd(dados.simulacoes);
     await banco.pares.bulkAdd(dados.pares);
+    await banco.medidas.bulkAdd(dados.medidas ?? []);
+    await banco.referencias.bulkAdd(dados.referencias ?? []);
+    await banco.tamanhos.bulkAdd(dados.tamanhos ?? []);
     await gravarConfig({
       ...dados.config,
       ...(chaveGemini && { chaveGemini }),

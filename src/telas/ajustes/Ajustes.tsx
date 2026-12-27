@@ -124,6 +124,15 @@ export function Ajustes() {
             {plural(lido.dados.pecas.filter((p) => p.status === 'arquivada').length, 'arquivada', 'arquivadas')}),{' '}
             {plural(lido.imagens.length, 'foto', 'fotos')} e {plural(lido.dados.looks.length, 'look', 'looks')}.
           </p>
+          {lido.dados.medidas ? (
+            <p>
+              Medidas: {plural(lido.dados.medidas.length, 'registro do corpo', 'registros do corpo')},{' '}
+              {plural(lido.dados.referencias?.length ?? 0, 'peça de referência', 'peças de referência')} e{' '}
+              {plural(lido.dados.tamanhos?.length ?? 0, 'tamanho por marca', 'tamanhos por marca')}.
+            </p>
+          ) : (
+            <p><strong>Este backup é antigo e não tem medidas: as medidas atuais serão apagadas.</strong></p>
+          )}
           <p><strong>Restaurar apaga tudo o que está no app agora</strong> e coloca o conteúdo do arquivo.</p>
           <div className="acoes">
             <button type="button" className="perigo" disabled={!!ocupado} onClick={() => void confirmar(lido)}>Substituir tudo</button>
